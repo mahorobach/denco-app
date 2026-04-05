@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>第二種電気工事士 過去問クイズ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1419;
+            --surface: #1a222c;
+            --surface-2: #232d3a;
+            --text: #e8edf4;
+            --text-muted: #8b9aad;
+            --accent: #3d9cf0;
+            --accent-soft: rgba(61, 156, 240, 0.15);
+            --correct: #3ecf8e;
+            --correct-bg: rgba(62, 207, 142, 0.12);
+            --wrong: #f07178;
+            --wrong-bg: rgba(240, 113, 120, 0.12);
+            --radius: 14px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            color: var(--text);
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(61, 156, 240, 0.18), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(62, 207, 142, 0.06), transparent);
+            padding: max(16px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+        }
+
+        .app {
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        header h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            margin: 0 0 6px;
+            color: var(--text);
+        }
+
+        header p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--surface-2);
+            border-radius: 2px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #5eb8ff);
+            border-radius: 2px;
+            transition: width 0.35s ease;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .question-num {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            font-weight: 500;
+            margin: 0 0 22px;
+            line-height: 1.7;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            appearance: none;
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.15s;
+            min-height: 48px;
+            line-height: 1.45;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            background: #2a3645;
+            border-color: rgba(61, 156, 240, 0.35);
+        }
+
+        .choice-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .choice-btn:disabled {
+            cursor: default;
+            opacity: 0.85;
+        }
+
+        .choice-btn.correct-pick {
+            background: var(--correct-bg);
+            border-color: rgba(62, 207, 142, 0.45);
+            color: #b8f0d4;
+        }
+
+        .choice-btn.wrong-pick {
+            background: var(--wrong-bg);
+            border-color: rgba(240, 113, 120, 0.45);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: none;
+        }
+
+        .feedback.visible {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0 0 10px;
+        }
+
+        .result-label.ok {
+            color: var(--correct);
+        }
+
+        .result-label.ng {
+            color: var(--wrong);
+        }
+
+        .explanation {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.75;
+        }
+
+        .actions {
+            margin-top: 22px;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--bg);
+            background: linear-gradient(135deg, var(--accent), #6ec5ff);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(61, 156, 240, 0.35);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .next-btn:hover {
+            box-shadow: 0 6px 28px rgba(61, 156, 240, 0.45);
+        }
+
+        .next-btn:active {
+            transform: scale(0.98);
+        }
+
+        .summary {
+            text-align: center;
+            padding: 8px 0 4px;
+        }
+
+        .summary h2 {
+            font-size: 1.25rem;
+            margin: 0 0 12px;
+        }
+
+        .summary .score {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0 0 8px;
+        }
+
+        .summary p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0 0 24px;
+        }
+
+        .restart-btn {
+            width: 100%;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid rgba(61, 156, 240, 0.4);
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .restart-btn:hover {
+            background: #2a3645;
+        }
+
+        .load-warning {
+            max-width: 420px;
+            margin: 0 auto 14px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: #f0c674;
+            background: rgba(240, 198, 116, 0.1);
+            border: 1px solid rgba(240, 198, 116, 0.35);
+            border-radius: 12px;
+        }
+
+        .top-bar {
+            max-width: 420px;
+            margin: 0 auto 12px;
+        }
+
+        .back-btn {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--accent);
+            background: var(--surface);
+            border: 1px solid rgba(61, 156, 240, 0.35);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .back-btn:hover {
+            background: var(--surface-2);
+            border-color: rgba(61, 156, 240, 0.55);
+        }
+
+        .menu-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 0 0 8px;
+            line-height: 1.5;
+        }
+
+        .menu-hint {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin: 0 0 18px;
+            line-height: 1.55;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .category-btn {
+            appearance: none;
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.15s;
+            min-height: 48px;
+            line-height: 1.45;
+        }
+
+        .category-btn:hover {
+            background: #2a3645;
+            border-color: rgba(61, 156, 240, 0.35);
+        }
+
+        .category-btn:active {
+            transform: scale(0.99);
+        }
+
+        .category-btn .cat-meta {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>第二種電気工事士 過去問クイズ</h1>
+            <p id="subtitle">スマホ向け · 問題読み込み中…</p>
+        </header>
+
+        <p id="load-warning" class="load-warning" hidden></p>
+
+        <div id="top-bar" class="top-bar" hidden>
+            <button type="button" class="back-btn" id="back-btn">← 分野選択に戻る</button>
+        </div>
+
+        <div id="menu-screen" class="card">
+            <h2 class="menu-title">学習する分野を選択してください</h2>
+            <p class="menu-hint" id="menu-hint">問題データを読み込み中…</p>
+            <div id="category-buttons" class="category-buttons"></div>
+        </div>
+
+        <div id="quiz-screen" style="display: none;">
+            <div class="progress">
+                <span id="progress-label">1 / 3</span>
+                <div class="progress-bar"><span id="progress-fill" style="width: 33.33%"></span></div>
+            </div>
+            <div class="card">
+                <span class="question-num" id="question-num">問題 1</span>
+                <p class="question-text" id="question-text"></p>
+                <div class="choices" id="choices"></div>
+                <div class="feedback" id="feedback">
+                    <p class="result-label" id="result-label"></p>
+                    <p class="explanation" id="explanation"></p>
+                    <div class="actions">
+                        <button type="button" class="next-btn" id="next-btn">次の問題へ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="summary-screen" class="card" style="display: none;">
+            <div class="summary">
+                <h2>おつかれさまでした</h2>
+                <p class="score" id="final-score"></p>
+                <p id="final-message"></p>
+                <button type="button" class="restart-btn" id="restart-btn">もう一度チャレンジ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CATEGORY_ORDER = [
+            "電気理論",
+            "配線図・記号・識別",
+            "法令",
+            "接地・漏電保護",
+            "屋内配線・施工",
+            "機器・試験・計測",
+            "安全衛生"
+        ];
+
+        const builtInQuestions = [
+            {
+                category: "接地・漏電保護",
+                question: "接地工事において、特別第3種接地工事を行う接地抵抗値は、おおむね何オーム以下とすることとされているか。",
+                choices: [
+                    "10Ω以下",
+                    "50Ω以下",
+                    "100Ω以下",
+                    "500Ω以下"
+                ],
+                correctIndex: 2,
+                explanation: "電気設備技術基準の解釈において、特別第3種接地工事の接地抵抗値は、おおむね100Ω以下とすることが求められます（接地線の種類や設備にもよりますが、試験ではこの数値が頻出です）。"
+            },
+            {
+                category: "接地・漏電保護",
+                question: "定格感度電流が15mA以下の漏電遮断器を用いるのは、主にどのような回路か。",
+                choices: [
+                    "三相200Vの動力回路",
+                    "避雷器の接地側",
+                    "主に人体が容易に触れることが想定される電気機器の対地電圧150V以下の回路",
+                    "昇圧変圧器の二次側"
+                ],
+                correctIndex: 2,
+                explanation: "定格感度電流15mA以下の漏電遮断器は、感電保護のため、主に人体が容易に触れるおそれのある機器を接続する対地電圧150V以下の回路などに用います（技術基準・工事の実務の両方で重要です）。"
+            },
+            {
+                category: "屋内配線・施工",
+                question: "低圧屋内電線路の支持点間の距離が2mを超える場合、支持点間における電線のたわみは、おおむね何mm以下とすることが望ましいとされているか。",
+                choices: [
+                    "20mm以下",
+                    "40mm以下",
+                    "60mm以下",
+                    "80mm以下"
+                ],
+                correctIndex: 1,
+                explanation: "電気設備技術基準の解釈では、低圧屋内電線路で支持点間の距離が2mを超える場合、支持点間の電線のたわみはおおむね40mm以下とすることが望ましいとされています。"
+            }
+        ];
+
+        let allQuestions = [];
+        let questions = [];
+        let sessionCategoryLabel = "";
+        let currentIndex = 0;
+        let score = 0;
+
+        const questionTextEl = document.getElementById("question-text");
+        const choicesEl = document.getElementById("choices");
+        const feedbackEl = document.getElementById("feedback");
+        const resultLabelEl = document.getElementById("result-label");
+        const explanationEl = document.getElementById("explanation");
+        const nextBtn = document.getElementById("next-btn");
+        const progressLabel = document.getElementById("progress-label");
+        const progressFill = document.getElementById("progress-fill");
+        const questionNumEl = document.getElementById("question-num");
+        const quizScreen = document.getElementById("quiz-screen");
+        const summaryScreen = document.getElementById("summary-screen");
+        const finalScoreEl = document.getElementById("final-score");
+        const finalMessageEl = document.getElementById("final-message");
+        const restartBtn = document.getElementById("restart-btn");
+        const subtitleEl = document.getElementById("subtitle");
+        const loadWarningEl = document.getElementById("load-warning");
+        const menuScreen = document.getElementById("menu-screen");
+        const menuHintEl = document.getElementById("menu-hint");
+        const categoryButtonsEl = document.getElementById("category-buttons");
+        const topBarEl = document.getElementById("top-bar");
+        const backBtn = document.getElementById("back-btn");
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            feedbackEl.classList.remove("visible");
+            resultLabelEl.textContent = "";
+            explanationEl.textContent = "";
+            questionNumEl.textContent = sessionCategoryLabel + " · 問題 " + (currentIndex + 1);
+            questionTextEl.textContent = q.question;
+            choicesEl.innerHTML = "";
+
+            const total = questions.length;
+            progressLabel.textContent = (currentIndex + 1) + " / " + total;
+            progressFill.style.width = ((currentIndex + 1) / total * 100) + "%";
+
+            q.choices.forEach((label, index) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "choice-btn";
+                btn.textContent = label;
+                btn.addEventListener("click", () => onChoose(index));
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        function onChoose(selectedIndex) {
+            const q = questions[currentIndex];
+            const buttons = choicesEl.querySelectorAll(".choice-btn");
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            if (isCorrect) score++;
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correctIndex) {
+                    btn.classList.add("correct-pick");
+                } else if (i === selectedIndex) {
+                    btn.classList.add("wrong-pick");
+                }
+            });
+
+            if (isCorrect) {
+                resultLabelEl.textContent = "正解！";
+                resultLabelEl.className = "result-label ok";
+            } else {
+                resultLabelEl.textContent = "不正解…";
+                resultLabelEl.className = "result-label ng";
+            }
+            explanationEl.textContent = q.explanation;
+            feedbackEl.classList.add("visible");
+
+            const isLast = currentIndex === questions.length - 1;
+            nextBtn.textContent = isLast ? "結果を見る" : "次の問題へ";
+        }
+
+        function goNext() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizScreen.style.display = "none";
+            summaryScreen.style.display = "block";
+            topBarEl.hidden = false;
+            const total = questions.length;
+            finalScoreEl.textContent = score + " / " + total;
+            if (score === total) {
+                finalMessageEl.textContent = "全問正解です。この調子で本番もがんばりましょう。";
+            } else if (score >= 1) {
+                finalMessageEl.textContent = "解説を復習して、弱点を潰していきましょう。";
+            } else {
+                finalMessageEl.textContent = "用語と数値を教材で押さえ直すと伸びます。";
+            }
+        }
+
+        function restart() {
+            currentIndex = 0;
+            score = 0;
+            summaryScreen.style.display = "none";
+            quizScreen.style.display = "block";
+            topBarEl.hidden = false;
+            renderQuestion();
+        }
+
+        function goToMenu() {
+            currentIndex = 0;
+            score = 0;
+            feedbackEl.classList.remove("visible");
+            summaryScreen.style.display = "none";
+            quizScreen.style.display = "none";
+            menuScreen.style.display = "block";
+            topBarEl.hidden = true;
+        }
+
+        function startCategory(catKey, labelForSession) {
+            if (catKey === "__all__") {
+                questions = allQuestions.slice();
+            } else {
+                questions = allQuestions.filter(function (q) {
+                    return q.category === catKey;
+                });
+            }
+            if (questions.length === 0) {
+                window.alert("この分野に問題がありません。");
+                return;
+            }
+            sessionCategoryLabel = labelForSession;
+            currentIndex = 0;
+            score = 0;
+            menuScreen.style.display = "none";
+            topBarEl.hidden = false;
+            quizScreen.style.display = "block";
+            renderQuestion();
+        }
+
+        function buildCategoryMenu() {
+            categoryButtonsEl.innerHTML = "";
+            const counts = {};
+            for (let i = 0; i < allQuestions.length; i++) {
+                const c = allQuestions[i].category || "未分類";
+                counts[c] = (counts[c] || 0) + 1;
+            }
+
+            function addButton(catKey, title, count) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "category-btn";
+                const main = document.createElement("span");
+                main.textContent = title;
+                const meta = document.createElement("span");
+                meta.className = "cat-meta";
+                meta.textContent = count + " 問";
+                btn.appendChild(main);
+                btn.appendChild(meta);
+                btn.addEventListener("click", function () {
+                    startCategory(catKey, title);
+                });
+                categoryButtonsEl.appendChild(btn);
+            }
+
+            addButton("__all__", "すべて", allQuestions.length);
+
+            for (let j = 0; j < CATEGORY_ORDER.length; j++) {
+                const c = CATEGORY_ORDER[j];
+                const n = counts[c];
+                if (n) {
+                    addButton(c, c, n);
+                    delete counts[c];
+                }
+            }
+
+            const rest = Object.keys(counts).sort();
+            for (let k = 0; k < rest.length; k++) {
+                const c = rest[k];
+                addButton(c, c, counts[c]);
+            }
+
+            menuHintEl.textContent = "分野をタップすると、その分野の問題だけが順に出題されます。";
+        }
+
+        nextBtn.addEventListener("click", goNext);
+        restartBtn.addEventListener("click", restart);
+        backBtn.addEventListener("click", goToMenu);
+
+        async function loadQuestionBank() {
+            const jsonExtra = [];
+            try {
+                const res = await fetch("questions.json", { cache: "no-store" });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                if (!Array.isArray(data)) throw new Error("not an array");
+                for (const item of data) {
+                    if (
+                        item &&
+                        typeof item.question === "string" &&
+                        Array.isArray(item.choices) &&
+                        item.choices.length === 4 &&
+                        typeof item.correctIndex === "number" &&
+                        item.correctIndex >= 0 &&
+                        item.correctIndex <= 3 &&
+                        typeof item.explanation === "string"
+                    ) {
+                        const cat =
+                            typeof item.category === "string" && item.category.trim()
+                                ? item.category.trim()
+                                : "未分類";
+                        jsonExtra.push({
+                            category: cat,
+                            question: item.question,
+                            choices: item.choices,
+                            correctIndex: item.correctIndex,
+                            explanation: item.explanation
+                        });
+                    }
+                }
+            } catch (err) {
+                loadWarningEl.hidden = false;
+                loadWarningEl.textContent =
+                    "questions.json を読み込めませんでした（ブラウザで file:// 直開きのときは制限で失敗することがあります）。内蔵の3問のみで起動しています。同じフォルダでローカルサーバ（例: python3 -m http.server）を立てて開いてください。";
+            }
+            allQuestions = builtInQuestions.concat(jsonExtra);
+            const nIn = builtInQuestions.length;
+            const nJson = jsonExtra.length;
+            subtitleEl.textContent =
+                "スマホ向け · 全 " +
+                allQuestions.length +
+                " 問（内蔵 " +
+                nIn +
+                " 問 ＋ JSON " +
+                nJson +
+                " 問）· 分野別学習";
+            buildCategoryMenu();
+        }
+
+        async function boot() {
+            menuHintEl.textContent = "問題データを読み込み中…";
+            categoryButtonsEl.innerHTML = "";
+            await loadQuestionBank();
+            goToMenu();
+        }
+
+        boot();
+    </script>
+</body>
+</html>
